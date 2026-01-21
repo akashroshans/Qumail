@@ -11,16 +11,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.13",
+    "@tailwindcss/vite": "^4.1.18",
+    "date-fns": "^2.30.0",
+    "lucide-react": "^0.263.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "tailwindcss": "^4.1.13",
-    "lucide-react": "^0.263.1",
-    "react-router-dom": "^6.20.1",
     "react-hot-toast": "^2.4.1",
-    "zustand": "^4.4.7",
-    "date-fns": "^2.30.0",
-    "uuid": "^9.0.1"
+    "react-router-dom": "^6.20.1",
+    "tailwindcss": "^4.1.18",
+    "uuid": "^9.0.1",
+    "zustand": "^4.4.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",

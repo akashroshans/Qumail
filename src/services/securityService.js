@@ -1,26 +1,19 @@
 /**
- * Security Service - Frontend Mock Implementation
- * Simulates 4 security levels without crypto dependencies
- * Level 1: Quantum Secure (One Time Pad)
- * Level 2: Quantum-aided AES
- * Level 3: Post-Quantum Cryptography (PQC)
- * Level 4: No Quantum Security
+ * Security Service - Handles security configuration and logging
  */
 
-import { kmService } from "./kmService";
 import { SECURITY_LEVELS } from "../types";
 
 class SecurityService {
   constructor() {
-    this.currentSecurityLevel = SECURITY_LEVELS.QUANTUM_SECURE;
     this.isInitialized = false;
-    this.supportedAlgorithms = {
-      [SECURITY_LEVELS.QUANTUM_SECURE]: ["OTP"],
-      [SECURITY_LEVELS.QUANTUM_AES]: ["AES-256-GCM", "AES-192-GCM"],
-      [SECURITY_LEVELS.PQC_ENCRYPTION]: ["Kyber", "Dilithium", "AES-256"],
-      [SECURITY_LEVELS.NO_QUANTUM]: ["AES-256-GCM", "RSA-2048"],
+    this.securityLog = [];
+    this.config = {
+      level: SECURITY_LEVELS.QUANTUM_SECURE,
+      autoEncrypt: true,
+      keyRotationInterval: 3600000, // 1 hour
+      auditLogging: true
     };
-    this.simulateDelay = 300;
   }
 
   /**
@@ -28,180 +21,168 @@ class SecurityService {
    */
   async initialize() {
     try {
-      await new Promise((resolve) => setTimeout(resolve, this.simulateDelay));
       this.isInitialized = true;
-      console.log("Security Service initialized (Mock Mode)");
+      this.log('INFO', 'Security Service initialized');
+      console.log('Security Service initialized');
+      return true;
     } catch (error) {
-      console.error("Failed to initialize Security Service:", error);
+      console.error('Failed to initialize Security Service:', error);
       throw error;
     }
   }
 
   /**
-   * Set current security level
+   * Get current security configuration
+   */
+  getConfig() {
+    return { ...this.config };
+  }
+
+  /**
+   * Update security configuration
+   */
+  updateConfig(newConfig) {
+    this.config = { ...this.config, ...newConfig };
+    this.log('INFO', 'Security configuration updated', newConfig);
+    return this.config;
+  }
+
+  /**
+   * Set security level
    */
   setSecurityLevel(level) {
-    if (Object.values(SECURITY_LEVELS).includes(level)) {
-      this.currentSecurityLevel = level;
-      console.log(`Security level set to: ${level}`);
-    } else {
+    if (!Object.values(SECURITY_LEVELS).includes(level)) {
       throw new Error(`Invalid security level: ${level}`);
     }
+    this.config.level = level;
+    this.log('INFO', `Security level set to ${level}`);
+    return level;
   }
 
   /**
-   * Get current security level
+   * Get security level
    */
-  getCurrentSecurityLevel() {
-    return this.currentSecurityLevel;
+  getSecurityLevel() {
+    return this.config.level;
   }
 
   /**
-   * Get supported algorithms for current security level
+   * Log security event
    */
-  getSupportedAlgorithms(securityLevel = this.currentSecurityLevel) {
-    return this.supportedAlgorithms[securityLevel] || [];
-  }
-
-  /**
-   * Simulate encryption for demo purposes
-   */
-  async encryptData(data, securityLevel = this.currentSecurityLevel) {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
-
-      await new Promise((resolve) => setTimeout(resolve, this.simulateDelay));
-
-      const encryptionId = `enc_${Date.now()}_${Math.random()
-        .toString(36)
-        .substring(2, 10)}`;
-
-      // Mock encrypted data - in real implementation this would be actual encryption
-      const mockEncryptedData = btoa(
-        JSON.stringify({
-          original: data,
-          timestamp: new Date().toISOString(),
-          securityLevel: securityLevel,
-        })
-      );
-
-      return {
-        encryptedData: mockEncryptedData,
-        encryptionId: encryptionId,
-        securityLevel: securityLevel,
-        algorithm: this.getSupportedAlgorithms(securityLevel)[0],
-        timestamp: new Date().toISOString(),
-        keyId: `key_${encryptionId}`,
-        metadata: {
-          originalSize: data.length,
-          encryptedSize: mockEncryptedData.length,
-          compressionRatio: 1.0,
-        },
-      };
-    } catch (error) {
-      console.error("Encryption failed:", error);
-      throw error;
-    }
-  }
-
-  /**
-   * Simulate decryption for demo purposes
-   */
-  async decryptData(encryptedData, _securityLevel = this.currentSecurityLevel) {
-    try {
-      if (!this.isInitialized) {
-        await this.initialize();
-      }
-
-      await new Promise((resolve) => setTimeout(resolve, this.simulateDelay));
-
-      // Mock decryption - extract original data
-      try {
-        const decoded = JSON.parse(atob(encryptedData.encryptedData));
-        return decoded.original;
-      } catch {
-        // If it's not our mock format, return a placeholder
-        return "[Encrypted Content - Demo Mode]";
-      }
-    } catch (error) {
-      console.error("Decryption failed:", error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get security level information
-   */
-  getSecurityLevelInfo(level = this.currentSecurityLevel) {
-    const info = {
-      [SECURITY_LEVELS.QUANTUM_SECURE]: {
-        name: "Quantum Secure (Level 4)",
-        description: "One-Time Pad encryption with quantum keys",
-        strength: "Information-theoretic security",
-        keySource: "Quantum Key Distribution",
-        algorithms: ["OTP"],
-        quantumResistant: true,
-        performance: "High latency, maximum security",
-      },
-      [SECURITY_LEVELS.QUANTUM_AES]: {
-        name: "Quantum-aided AES (Level 3)",
-        description: "AES encryption with quantum-derived keys",
-        strength: "Quantum-enhanced symmetric encryption",
-        keySource: "QKD + Key Derivation",
-        algorithms: ["AES-256-GCM", "AES-192-GCM"],
-        quantumResistant: true,
-        performance: "Medium latency, high security",
-      },
-      [SECURITY_LEVELS.PQC_ENCRYPTION]: {
-        name: "Post-Quantum Cryptography (Level 2)",
-        description: "Quantum-resistant public key algorithms",
-        strength: "Post-quantum secure asymmetric encryption",
-        keySource: "PQC Key Generation",
-        algorithms: ["Kyber", "Dilithium", "AES-256"],
-        quantumResistant: true,
-        performance: "Low latency, future-proof security",
-      },
-      [SECURITY_LEVELS.NO_QUANTUM]: {
-        name: "Standard Encryption (Level 1)",
-        description: "Traditional AES encryption",
-        strength: "Classical computational security",
-        keySource: "Standard Key Generation",
-        algorithms: ["AES-256-GCM", "RSA-2048"],
-        quantumResistant: false,
-        performance: "Very low latency, standard security",
-      },
+  log(level, message, details = {}) {
+    const entry = {
+      id: `log_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      timestamp: new Date().toISOString(),
+      level,
+      message,
+      details
     };
 
-    return info[level] || null;
+    this.securityLog.unshift(entry);
+
+    // Keep only last 1000 entries
+    if (this.securityLog.length > 1000) {
+      this.securityLog = this.securityLog.slice(0, 1000);
+    }
+
+    if (this.config.auditLogging) {
+      console.log(`[SECURITY ${level}] ${message}`, details);
+    }
+
+    return entry;
   }
 
   /**
-   * Check if security level requires quantum keys
+   * Get security log
    */
-  requiresQuantumKeys(securityLevel = this.currentSecurityLevel) {
-    return [
-      SECURITY_LEVELS.QUANTUM_SECURE,
-      SECURITY_LEVELS.QUANTUM_AES,
-    ].includes(securityLevel);
+  getLog(options = {}) {
+    const { limit = 100, offset = 0, level = null } = options;
+    
+    let logs = this.securityLog;
+    
+    if (level) {
+      logs = logs.filter(log => log.level === level);
+    }
+    
+    return logs.slice(offset, offset + limit);
   }
 
   /**
-   * Get current security status
+   * Clear security log
    */
-  getSecurityStatus() {
+  clearLog() {
+    this.securityLog = [];
+    this.log('INFO', 'Security log cleared');
+  }
+
+  /**
+   * Validate encryption parameters
+   */
+  validateEncryptionParams(params) {
+    const errors = [];
+
+    if (!params.algorithm) {
+      errors.push('Algorithm is required');
+    }
+
+    if (!params.keySize || params.keySize < 128) {
+      errors.push('Key size must be at least 128 bits');
+    }
+
     return {
-      isInitialized: this.isInitialized,
-      currentSecurityLevel: this.currentSecurityLevel,
-      quantumKeysAvailable: this.requiresQuantumKeys()
-        ? kmService.isConnected
-        : true,
-      lastSecurityCheck: new Date(),
-      mode: "frontend-mock",
+      valid: errors.length === 0,
+      errors
+    };
+  }
+
+  /**
+   * Generate security report
+   */
+  generateReport() {
+    const now = new Date();
+    const last24Hours = new Date(now - 24 * 60 * 60 * 1000);
+
+    const recentLogs = this.securityLog.filter(
+      log => new Date(log.timestamp) > last24Hours
+    );
+
+    return {
+      generatedAt: now.toISOString(),
+      config: this.config,
+      statistics: {
+        totalLogs: this.securityLog.length,
+        last24Hours: recentLogs.length,
+        byLevel: {
+          INFO: recentLogs.filter(l => l.level === 'INFO').length,
+          WARN: recentLogs.filter(l => l.level === 'WARN').length,
+          ERROR: recentLogs.filter(l => l.level === 'ERROR').length
+        }
+      }
+    };
+  }
+
+  /**
+   * Check if system is secure
+   */
+  isSecure() {
+    return this.isInitialized && 
+           this.config.level !== SECURITY_LEVELS.NO_QUANTUM;
+  }
+
+  /**
+   * Get security status
+   */
+  getStatus() {
+    return {
+      initialized: this.isInitialized,
+      secure: this.isSecure(),
+      level: this.config.level,
+      autoEncrypt: this.config.autoEncrypt,
+      auditLogging: this.config.auditLogging
     };
   }
 }
 
 // Export singleton instance
 export const securityService = new SecurityService();
+export default securityService;

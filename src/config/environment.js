@@ -8,19 +8,23 @@ const isVercel =
   typeof window !== "undefined" &&
   window.location.hostname.includes("vercel.app");
 
+// Server URL for API calls
+const SERVER_URL = import.meta.env.VITE_API_URL || 
+  (isDevelopment ? "http://localhost:3001" : window.location.origin);
+
 export const config = {
-  // API Endpoints
-  KM_ENDPOINT: isDevelopment
-    ? "http://localhost:8080"
-    : import.meta.env.VITE_KM_ENDPOINT || window.location.origin,
+  // Server API URL
+  API_URL: SERVER_URL,
+  
+  // API Endpoints (now unified through server)
+  KM_ENDPOINT: `${SERVER_URL}/api/km`,
+  EMAIL_ENDPOINT: `${SERVER_URL}/api/email`,
+  AUTH_ENDPOINT: `${SERVER_URL}/api/auth`,
 
-  EMAIL_ENDPOINT: isDevelopment
-    ? "http://localhost:8081"
-    : import.meta.env.VITE_EMAIL_ENDPOINT || window.location.origin,
-
-  // API Paths
-  KM_API_PATH: isDevelopment ? "/api/v1" : "/api/km",
-  EMAIL_API_PATH: isDevelopment ? "/api" : "/api/email",
+  // API Paths (relative)
+  KM_API_PATH: "/api/km",
+  EMAIL_API_PATH: "/api/email",
+  AUTH_API_PATH: "/api/auth",
 
   // Default Settings
   DEFAULT_SAE_ID: "qumail-client-001",
@@ -30,6 +34,10 @@ export const config = {
   IS_DEVELOPMENT: isDevelopment,
   IS_VERCEL: isVercel,
   IS_PRODUCTION: !isDevelopment,
+  
+  // Feature flags
+  USE_MOCK_MODE: import.meta.env.VITE_USE_MOCK === 'true',
+  ENABLE_DEBUG: isDevelopment,
 };
 
 export default config;
