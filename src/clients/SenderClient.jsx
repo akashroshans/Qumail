@@ -155,7 +155,7 @@ const SenderClient = () => {
       
       // Send to external API
       try {
-        const apiResponse = await fetch("http://10.41.198.117/encrypt", {
+        const apiResponse = await fetch("http://10.169.211.117/encrypt", {
           method: "POST",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
