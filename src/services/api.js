@@ -179,7 +179,7 @@ export const kmApi = {
   
   testConnection: () => 
     apiClient.post('/km/test-connection'),
-
+  
   // Key operations (ETSI QKD 014)
   getEncryptionKeys: (saeId, options = {}) => 
     apiClient.get(`/km/keys/${saeId}/enc_keys`, options),

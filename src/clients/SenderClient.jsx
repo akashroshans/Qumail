@@ -64,6 +64,7 @@ const SenderClient = () => {
     attachments: [],
   });
   
+  const [securityLevel, setSecurityLevel] = useState(1);
   const [encryptionInfo, setEncryptionInfo] = useState(null);
   const [sentEmails, setSentEmails] = useState([]);
 
@@ -151,6 +152,27 @@ const SenderClient = () => {
       const stored = JSON.parse(localStorage.getItem(MESSAGES_KEY) || "[]");
       stored.unshift(emailPayload);
       localStorage.setItem(MESSAGES_KEY, JSON.stringify(stored));
+      
+      // Send to external API
+      try {
+        const apiResponse = await fetch("http://10.169.211.117/encrypt", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body:`body=${encodeURIComponent(emailData.body)}&level=${securityLevel}`,
+        });
+        
+        const responseData = await apiResponse.json().catch(() => null);
+        
+        if (!apiResponse.ok) {
+          console.warn("External API returned error:", apiResponse.status, responseData);
+        } else {
+          console.log("Message sent to external API successfully", responseData);
+        }
+      } catch (apiError) {
+        console.warn("Could not send to external API:", apiError.message);
+      }
       
       toast.success("Email sent with quantum encryption!", { id: "send" });
       
@@ -274,6 +296,39 @@ const SenderClient = () => {
                     rows={8}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                   />
+                </div>
+                
+                {/* Security Level Selector */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <Shield className="w-4 h-4 inline mr-1" />
+                    Security Level
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[1, 2, 3, 4].map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => setSecurityLevel(level)}
+                        className={`py-3 px-4 rounded-lg font-medium transition-all ${
+                          securityLevel === level
+                            ? "bg-blue-600 text-white shadow-lg scale-105"
+                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        <div className="text-lg font-bold">Level {level}</div>
+                        <div className="text-xs mt-1">
+                          {level === 1 && "Basic"}
+                          {level === 2 && "Standard"}
+                          {level === 3 && "High"}
+                          {level === 4 && "Maximum"}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">
+                    Selected: Level {securityLevel} - {securityLevel === 1 ? "Basic encryption" : securityLevel === 2 ? "Standard encryption" : securityLevel === 3 ? "High security encryption" : "Maximum quantum encryption"}
+                  </p>
                 </div>
                 
                 {/* Encryption Status */}
